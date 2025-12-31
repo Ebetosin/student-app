@@ -1,0 +1,41 @@
+#version: "3.9"
+services:
+  postgres:
+    image: postgres:latest
+    container_name: student-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: Students
+    ports:
+      - "5433:5432"
+    networks:
+      - s-network
+    volumes:
+      - postgres-s-data:/var/lib/post/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: student-app
+    ports:
+      - "8091:8091"
+    networks:
+      - s-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+networks:
+  s-network:
+    driver: bridge
+
+volumes:
+  postgres-s-data:
+
+
+
